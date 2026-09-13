@@ -5,7 +5,7 @@ import { ref, onMounted, onBeforeUnmount, computed } from 'vue'
 
 const messages = [
   'Check Your Network :(',
-  '404 Note Found',
+  '404 Not Found',
   'Press F5 to continue',
   '~/bbben is sleeping',
   '一杯咖啡就好 ☕',
@@ -25,7 +25,18 @@ onMounted(() => {
 })
 onBeforeUnmount(() => clearInterval(timer))
 
-function next() { index.value = (index.value + 1) % messages.length }
+function restartTimer() {
+  clearInterval(timer)
+  timer = setInterval(() => {
+    index.value = (index.value + 1) % messages.length
+  }, 4000)
+}
+
+// 手动切台：立刻换一条，并重置自动轮播计时，避免刚点完就被定时器抢走
+function next() {
+  index.value = (index.value + 1) % messages.length
+  restartTimer()
+}
 </script>
 
 <template>

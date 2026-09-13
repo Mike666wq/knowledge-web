@@ -34,7 +34,8 @@ function countNodes(node) {
       if (n.children) n.children.forEach(walk)
     }
   }
-  walk(node)
+  // ★ 从子节点开始遍历：不要把分组目录自身算进「子目录」数量（否则恒多 1）
+  ;(node.children || []).forEach(walk)
   return { files, dirs }
 }
 
@@ -177,7 +178,7 @@ function iconFor(title) {
           <div v-show="isExpanded(group.name)" class="cards-grid">
             <a
               v-for="child in group.children.filter(c => c.type === 'file')"
-              :key="child.name"
+              :key="'f-' + child.name"
               :href="child.link"
               class="card file-card"
               :style="{ '--color-card': colorCard(child.title), '--card-hover': cardHoverHex(child.title) }"
@@ -194,7 +195,7 @@ function iconFor(title) {
             </a>
             <div
               v-for="sub in group.children.filter(c => c.type === 'directory')"
-              :key="sub.name"
+              :key="'d-' + sub.name"
               class="card dir-card"
             >
               <div class="card-icon" :style="{ background: paletteFor(sub.name).gradient }">

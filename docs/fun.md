@@ -69,7 +69,7 @@ aside: false
   <CardFan />
 </ClientOnly>
 
-<p class="fun-caption">鼠标移过去，七张卡往两边散开（熊猫 / 音乐 / 主题 / 键盘 / 电视 / 太极 / Figma）🃏</p>
+<p class="fun-caption">鼠标移过去，七张卡往两边散开；每张都是可点击的站内快捷入口（熊猫 / 音乐 / 主题 / 键盘 / 电视 / 宠物 / Figma）🃏</p>
 
 ## 定价卡 · $24/mo（Starter Pack）
 

@@ -56,7 +56,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           <div class="ios-set__description">{{ wifi.name }} · 信号 {{ '▮'.repeat(wifi.signal) }}</div>
         </div>
         <div class="ios-set__chev">›</div>
-        <div v-if="popover === 'wifi'" class="ios-set__popover">
+        <div v-if="popover === 'wifi'" class="ios-set__popover" @click.stop>
           <div class="ios-set__popover-title">📶 已连接</div>
           <div class="ios-set__popover-row"><b>{{ wifi.name }}</b><span>RSSI -38dBm · 满格</span></div>
           <div class="ios-set__popover-row"><span>安全：WPA3-Personal</span></div>
@@ -89,7 +89,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           <div class="ios-set__description">本周期已用 {{ cellular.used }} / {{ cellular.total }} GB</div>
         </div>
         <div class="ios-set__chev">›</div>
-        <div v-if="popover === 'cellular'" class="ios-set__popover">
+        <div v-if="popover === 'cellular'" class="ios-set__popover" @click.stop>
           <div class="ios-set__popover-title">📊 本月流量</div>
           <div class="ios-set__bar"><div class="ios-set__bar-fill" :style="{ width: (cellular.used/cellular.total*100) + '%' }"></div></div>
           <div class="ios-set__popover-row"><span>已用</span><b>{{ cellular.used }} GB</b></div>
@@ -109,7 +109,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           <div class="ios-set__description">{{ battery }}% · 普通使用还可撑 6h</div>
         </div>
         <div class="ios-set__chev">›</div>
-        <div v-if="popover === 'battery'" class="ios-set__popover">
+        <div v-if="popover === 'battery'" class="ios-set__popover" @click.stop>
           <div class="ios-set__popover-title">🔋 电池</div>
           <div class="ios-set__battery">
             <div class="ios-set__battery-shell"><div class="ios-set__battery-fill" :style="{ width: battery + '%' }"></div></div>
@@ -130,7 +130,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
         <div class="ios-set__content">
           <div class="ios-set__title">Display & Brightness</div>
           <div class="ios-set__description">亮度 {{ brightness }}% · 自动调节</div>
-          <input class="ios-set__slider" type="range" min="20" max="100" :value="brightness" @input="e => brightness = +e.target.value" @click.stop />
+          <input class="ios-set__slider" type="range" min="20" max="100" :value="brightness" :style="{ '--val': brightness + '%' }" @input="e => brightness = +e.target.value" @click.stop />
         </div>
         <div class="ios-set__switch" :class="{ on: toggles.display }" @click.stop="toggle('display')"><span></span></div>
       </div>
@@ -178,7 +178,7 @@ onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
           <div class="ios-set__description">Face ID 已启用 · 此设备安全</div>
         </div>
         <div class="ios-set__chev">›</div>
-        <div v-if="popover === 'privacy'" class="ios-set__popover">
+        <div v-if="popover === 'privacy'" class="ios-set__popover" @click.stop>
           <div class="ios-set__popover-title">🛡️ 隐私与安全</div>
           <div class="ios-set__popover-row"><span>Face ID</span><b>已开启</b></div>
           <div class="ios-set__popover-row"><span>跟踪请求</span><b>0 条待处理</b></div>

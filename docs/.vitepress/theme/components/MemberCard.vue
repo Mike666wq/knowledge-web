@@ -23,6 +23,7 @@ function toggle() {
       aria-label="翻面查看联系方式"
       @click="toggle"
       @keydown.enter.prevent="toggle"
+      @keydown.space.prevent="toggle"
     >
       <div class="flip-card-inner">
         <!-- 正面 -->
@@ -56,6 +57,7 @@ function toggle() {
             href="https://github.com/Mike666wq"
             target="_blank"
             rel="noopener"
+            :tabindex="flipped ? 0 : -1"
             @click.stop
           >
             github.com/Mike666wq

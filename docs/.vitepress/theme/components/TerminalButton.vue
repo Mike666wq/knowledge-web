@@ -99,8 +99,6 @@ onUnmounted(() => {
   border-radius: 12px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  transform: translateY(20px);
-  transition: transform 0.3s;
 }
 
 .terminal-modal-bar {

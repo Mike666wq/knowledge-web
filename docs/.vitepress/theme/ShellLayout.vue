@@ -15,6 +15,7 @@ import SpeederRace from './components/SpeederRace.vue'
 import SearchBar from './components/SearchBar.vue'
 import PlaneLoader from './components/PlaneLoader.vue'
 import SidePets from './components/PetsColumn.vue'
+import EdgePanels from './components/EdgePanels.vue'
 
 const { Layout } = DefaultTheme
 const { page } = useData()
@@ -54,7 +55,7 @@ onMounted(() => {
 onMounted(() => {
   const mount = () => {
     const sidebar = document.querySelector('.VPSidebar')
-    if (sidebar && !document.querySelector('.sidebar-face-injected')) {
+    if (sidebar && !document.querySelector('.sidebar-face')) {
       const nav = sidebar.querySelector('.nav')
       const holder = document.createElement('div')
       holder.className = 'sidebar-face'
@@ -93,6 +94,9 @@ onMounted(() => {
   <!-- 右下角手绘快捷菜单 -->
   <DoodleMenu />
 
+  <!-- 窄屏：左「目录」/右「本页目录」边缘悬浮入口（悬停弹出） -->
+  <EdgePanels v-if="!is404" />
+
   <!-- 右下角 emoji 滚动胶囊（菜单上方） -->
   <EmojiMarquee />
 
@@ -115,7 +119,7 @@ onMounted(() => {
 
     <!-- 页面底部：双骑手赛车条（所有 doc 布局页，含首页与笔记） -->
     <template #doc-bottom>
-      <SpeederRace :title="relPath" />
+      <SpeederRace />
     </template>
   </Layout>
 </template>

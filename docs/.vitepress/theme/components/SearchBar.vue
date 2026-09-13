@@ -7,22 +7,13 @@
 import { ref } from 'vue'
 
 const inputEl = ref(null)
-let allowOpen = false
 
-function openSearch() {
+// 点击/回车 = 直接打开 VitePress 本地搜索弹窗。
+// ★ 只在 mousedown 上触发并 preventDefault：避免 mousedown 打开一次、随后的 focus 又打开一次；
+//   也避免弹窗关闭把焦点还回输入框时再次触发 focus 造成「关了又开」的死循环。
+function openSearch(e) {
+  e?.preventDefault?.()
   document.querySelector('#local-search .DocSearch-Button')?.click()
-}
-
-function armAndOpen() {
-  allowOpen = true
-  openSearch()
-}
-
-function onFocus() {
-  if (allowOpen) {
-    allowOpen = false
-    openSearch()
-  }
 }
 </script>
 
@@ -36,9 +27,8 @@ function onFocus() {
       placeholder="Search..."
       readonly
       aria-label="打开搜索"
-      @mousedown="armAndOpen"
-      @focus="onFocus"
-      @keydown.enter="armAndOpen"
+      @mousedown.prevent="openSearch"
+      @keydown.enter.prevent="openSearch"
     />
   </div>
 </template>
@@ -120,8 +110,11 @@ function onFocus() {
 </style>
 
 <style>
-/* 隐藏默认搜索按钮（弹窗与按钮同在 .VPNavBarSearch 内，只能精确隐藏按钮容器） */
-#local-search {
-  display: none !important;
+/* 仅在大屏隐藏默认搜索按钮（本组件在大屏替代它）。
+   ★ 窄屏（≤959px）本组件隐藏，必须把默认按钮放出来，否则导航栏没有任何搜索入口。 */
+@media (min-width: 960px) {
+  #local-search {
+    display: none !important;
+  }
 }
 </style>

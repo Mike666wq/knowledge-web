@@ -24,8 +24,8 @@
     <div class="v-mist-wrap">
       <div class="v-mist"></div>
     </div>
-    <strong class="v-text-ext">Lorem ipsum</strong>
-    <strong class="v-text-border">Lorem ipsum</strong>
+    <strong class="v-text-ext">VIPER</strong>
+    <strong class="v-text-border">VIPER</strong>
   </div>
 </template>
 
@@ -130,7 +130,7 @@
 .v-viper-text {
   display: flex;
   text-transform: uppercase;
-  font-family: 'Open Sans Pro', sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   font-size: 8rem;
   font-weight: 900;
   align-items: center;
@@ -175,7 +175,7 @@
   align-items: center;
   text-transform: uppercase;
   letter-spacing: 0.5rem;
-  font-family: 'Open Sans Pro', sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
 }
 .v-text-border {
   position: absolute;
@@ -194,7 +194,7 @@
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: 0.5rem;
-  font-family: 'Open Sans Pro', sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   display: flex;
   align-items: center;
 }

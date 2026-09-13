@@ -1,12 +1,13 @@
 <script setup>
 // 404 页面：大号动画面部 + 标题 + 返回首页按钮
+import { withBase } from 'vitepress'
 </script>
 
 <template>
   <div class="not404-wrap">
     <div class="not404-code">404</div>
     <div class="my-custom-face-container">
-      <svg class="face" viewBox="0 0 320 380">
+      <svg class="face" viewBox="0 0 320 380" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="25">
           <g class="face__eyes" transform="translate(0,112.5)">
             <g transform="translate(15,0)">
@@ -28,7 +29,7 @@
     </div>
     <h1 class="not404-title">页面走丢了</h1>
     <p class="not404-desc">你访问的页面不存在或已被移动。</p>
-    <a class="not404-btn" href="/">返回首页</a>
+    <a class="not404-btn" :href="withBase('/')">返回首页</a>
   </div>
 </template>
 
@@ -140,5 +141,16 @@
 .not404-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .my-custom-face-container .face__eyes,
+  .my-custom-face-container .face__eye-lid,
+  .my-custom-face-container .face__mouth-left,
+  .my-custom-face-container .face__mouth-right,
+  .my-custom-face-container .face__nose,
+  .my-custom-face-container .face__pupil {
+    animation: none;
+  }
 }
 </style>

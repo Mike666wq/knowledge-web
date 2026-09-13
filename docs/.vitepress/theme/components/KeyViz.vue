@@ -104,13 +104,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="kb-live" aria-hidden="true" :style="{ transform: `scale(${scale})` }">
+  <div class="kb-live" :style="{ transform: `scale(${scale})` }">
     <div class="kb-hint">按啥亮啥 · 试试敲键盘</div>
-    <div class="keyboard">
+    <div class="keyboard" aria-hidden="true">
       <div v-for="(row, ri) in rows" :key="ri" class="kb-row">
         <div
-          v-for="key in row"
-          :key="key.id + ri"
+          v-for="(key, ci) in row"
+          :key="ri + '-' + ci"
           class="key"
           :class="[key.w ? 'w-' + key.w : '', { lit: isLit(key.id) }]"
         >{{ key.t }}</div>

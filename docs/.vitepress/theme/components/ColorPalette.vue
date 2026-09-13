@@ -52,13 +52,27 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <button class="palette-btn" title="主题色" @click="toggle">
-    <span class="palette-icon">🎨</span>
+  <button
+    class="palette-btn"
+    title="主题色"
+    aria-label="主题色"
+    aria-haspopup="dialog"
+    :aria-expanded="open"
+    @click="toggle"
+  >
+    <span class="palette-icon" aria-hidden="true">🎨</span>
   </button>
 
   <Teleport to="body">
     <Transition name="fade">
-      <div v-if="open" class="palette-modal" @click.self="close">
+      <div
+        v-if="open"
+        class="palette-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="主题色"
+        @click.self="close"
+      >
         <div class="comic-panel">
           <div class="container-items">
             <button
@@ -68,6 +82,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKey))
               :class="{ active: item.c === current }"
               :style="{ '--color': item.c }"
               :aria-color="item.c"
+              :aria-label="`使用主题色 ${item.c}`"
               @click="copyColor(item.c)"
             ></button>
           </div>

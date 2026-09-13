@@ -70,30 +70,43 @@ function toggleMusic() {
     .catch(() => { playing.value = false })
 }
 
+// 单击/双击区分：单击播放暂停，双击下一首。
+// 浏览器双击会先连派两次 click，这里用短延时合并，避免一次双击触发两轮播放/暂停。
+let islandClickTimer = null
+function onIslandClick() {
+  clearTimeout(islandClickTimer)
+  islandClickTimer = setTimeout(() => { toggleMusic() }, 220)
+}
+function onIslandDblClick() {
+  clearTimeout(islandClickTimer)
+  nextTrack(true)
+}
+
 // 双击灵动岛 = 下一首；播完自动切下一首（单曲则重播）
 function nextTrack(autoplay = false) {
   if (playlist.value.length === 0) return
   const wasPlaying = autoplay || playing.value
   trackIndex.value = (trackIndex.value + 1) % playlist.value.length
-  if (wasPlaying && audioEl.value) {
-    const a = audioEl.value
-    a.src = currentSrc.value // 命令式，新 src 同步写入，避免时序竞争
-    const onReady = () => {
-      a.play()
-        .then(() => { playing.value = true })
-        .catch(() => { playing.value = false })
-      a.removeEventListener('canplay', onReady)
-      a.removeEventListener('error', onError)
-    }
-    const onError = () => {
-      playing.value = false
-      a.removeEventListener('canplay', onReady)
-      a.removeEventListener('error', onError)
-    }
-    a.addEventListener('canplay', onReady)
-    a.addEventListener('error', onError)
-    a.load()
+  const a = audioEl.value
+  if (!a) return
+  // ★ 无论是否正在播放都要写入新 src：否则暂停时切歌只换了标题，再点播放会放回上一首
+  a.src = currentSrc.value // 命令式，新 src 同步写入，避免时序竞争
+  a.load()
+  if (!wasPlaying) return
+  const onReady = () => {
+    a.removeEventListener('canplay', onReady)
+    a.removeEventListener('error', onError)
+    a.play()
+      .then(() => { playing.value = true })
+      .catch(() => { playing.value = false })
   }
+  const onError = () => {
+    playing.value = false
+    a.removeEventListener('canplay', onReady)
+    a.removeEventListener('error', onError)
+  }
+  a.addEventListener('canplay', onReady)
+  a.addEventListener('error', onError)
 }
 
 function onEnded() {
@@ -105,7 +118,7 @@ let timer = null
 onMounted(() => {
   timer = setInterval(() => (now.value = new Date()), 1000)
 })
-onUnmounted(() => clearInterval(timer))
+onUnmounted(() => { clearInterval(timer); clearTimeout(islandClickTimer) })
 
 const hhmm = computed(() => {
   const d = now.value
@@ -256,8 +269,8 @@ function randomNote() {
         class="pm-island"
         :class="{ 'pm-playing': playing, 'pm-has-music': hasMusic }"
         title="点击播放/暂停 · 双击下一首"
-        @click.stop="toggleMusic"
-        @dblclick.stop="nextTrack(true)"
+        @click.stop="onIslandClick"
+        @dblclick.stop="onIslandDblClick"
       >
         <div class="pm-island-inner">
           <div class="pm-island-art" :class="{ 'pm-spinning': playing && currentCover }">

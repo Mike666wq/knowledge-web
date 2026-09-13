@@ -38,13 +38,24 @@ function loadAndPlay(autoplay) {
   const a = audioEl.value
   if (!a || !current.value) return
   a.src = current.value.src
+  // ★ 换曲先把进度/时长清零，否则新曲加载前仍显示上一首的时间
+  currentTime.value = 0
+  duration.value = 0
   a.load()
   if (autoplay) {
+    // ★ 监听器在回调里成对移除，避免切歌时在元素上越积越多、触发多次 play()
     const onReady = () => {
-      a.play().then(() => { playing.value = true }).catch(() => { playing.value = false })
       a.removeEventListener('canplay', onReady)
+      a.removeEventListener('error', onError)
+      a.play().then(() => { playing.value = true }).catch(() => { playing.value = false })
+    }
+    const onError = () => {
+      playing.value = false
+      a.removeEventListener('canplay', onReady)
+      a.removeEventListener('error', onError)
     }
     a.addEventListener('canplay', onReady)
+    a.addEventListener('error', onError)
   }
 }
 
@@ -79,7 +90,7 @@ function next() {
 
 function prev() {
   if (!playlist.value.length) return
-  if (currentTime.value > 3) { audioEl.value.currentTime = 0; return }
+  if (currentTime.value > 3) { if (audioEl.value) audioEl.value.currentTime = 0; return }
   index.value = (index.value - 1 + playlist.value.length) % playlist.value.length
   loadAndPlay(true)
 }
@@ -87,9 +98,11 @@ function prev() {
 function onTimeUpdate() { currentTime.value = audioEl.value?.currentTime || 0 }
 function onLoadedMeta() { duration.value = audioEl.value?.duration || 0 }
 function onEnded() {
+  const a = audioEl.value
   if (repeatOn.value) {
-    audioEl.value.currentTime = 0
-    audioEl.value.play()
+    if (!a) return
+    a.currentTime = 0
+    a.play()
   } else {
     next()
   }

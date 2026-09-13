@@ -882,3 +882,71 @@ html.dark .vp-doc .shiki span {
   border-color: transparent;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
+
+/* ===== 无障碍：尊重系统「减少动态效果」 =====
+   ThemeToggle / ViperCard / RetroTV / RedCardDeck / CardFan / MusicPlayer / PhoneMock
+   等组件没有单独的 reduced-motion 规则，这里统一兜底：
+   动画只跑一帧、过渡瞬时结束，避免持续旋转/闪烁/漂浮。 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===== 横向溢出 =====
+   底部赛车道（SpeederRace）用 width:100vw 做全宽出血，在带侧栏/大纲的布局里
+   会超出视口右侧一百多像素，产生横向滚动条。在布局根裁掉即可。
+   用 clip 而不是 hidden：clip 不创建滚动容器，不会破坏侧栏的 position: sticky。 */
+.Layout {
+  overflow-x: clip;
+}
+
+/* ================================================================
+ * 窄屏边缘悬浮目录（EdgePanels.vue）
+ * 组件在 <html> 上切换 edge-tree-open / edge-outline-open，
+ * 这里把 VitePress 在窄屏隐藏掉的侧栏 / 大纲“借”出来当悬浮面板。
+ * 同时隐藏 VitePress 自带的 .VPLocalNav —— 它被固定顶栏整个盖住，
+ * 既看不见也点不到（顶栏 z-index 30 / 本地导航 20，且都在 top:0），
+ * 功能已由两个边缘按钮接管。
+ * ================================================================ */
+.VPLocalNav {
+  display: none !important;
+}
+
+/* 左侧：笔记树（VitePress 侧栏），<960 时它本来被 translateX(-100%) 藏起来 */
+@media (max-width: 959px) {
+  html.edge-tree-open .VPSidebar {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: translateX(0) !important;
+    z-index: 46 !important;   /* 高于顶栏(30) */
+    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.16);
+    transition: transform 0.28s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.2s ease;
+  }
+}
+
+/* 右侧：本页目录（VitePress 大纲），<1280 时父级 .aside 被 display:none */
+@media (max-width: 1279px) {
+  html.edge-outline-open .aside {
+    display: block !important;
+  }
+  html.edge-outline-open .aside-container {
+    top: 56px !important;                 /* 固定顶栏下方 */
+    right: 0 !important;
+    left: auto !important;
+    width: 288px !important;
+    max-width: 86vw !important;
+    height: calc(100vh - 56px) !important;
+    padding: 20px 20px 48px !important;
+    z-index: 46 !important;
+    background: var(--vp-c-bg) !important;
+    border-left: 0.5px solid var(--vp-c-divider);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.14);
+  }
+  html.edge-outline-open .aside-curtain { display: none !important; }
+}

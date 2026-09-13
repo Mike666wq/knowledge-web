@@ -968,10 +968,12 @@
   .side-pets { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* ★ 不能写 animation:none：像素恐龙的 --shadow 只在 keyframes 里赋值，
+     彻底关掉动画会让它变成不可见的空盒子。暂停在第 0 帧即可既不动又可见。 */
   .loader, .yy, .dot,
   .dog::before, .dog__head, .dog__head-c, .dog__snout, .dog__snout::before,
   .dog__eye-l, .dog__eye-r, .dog__ear-l, .dog__ear-r, .dog__body {
-    animation: none;
+    animation-play-state: paused;
   }
 }
 </style>

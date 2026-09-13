@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 
 // 接收分类树，构建 3D 旋转彩色卡片
 const props = defineProps({
@@ -13,13 +13,23 @@ function countFiles(node) {
   return 0
 }
 
+// 深度优先找分类下第一篇笔记（不限于前两层，避免出现 link=null 的死卡片）
+function firstFileLink(node) {
+  if (node.type === 'file') return node.link || null
+  for (const c of node.children || []) {
+    const l = firstFileLink(c)
+    if (l) return l
+  }
+  return null
+}
+
 // 顶层分类（目录）作为旋转卡片
 const categories = computed(() => {
   return props.tree
     .filter(n => n.type === 'directory' && n.children && n.children.length)
     .map(n => ({
       name: n.name,
-      link: (n.children.find(c => c.type === 'file') || n.children.find(c => c.type === 'directory')?.children?.find?.(c => c.type === 'file'))?.link || null,
+      link: firstFileLink(n),
       count: countFiles(n)
     }))
 })
@@ -61,14 +71,10 @@ function iconForName(name) {
 
 // 给每个分类分配颜色和序号
 const cards = computed(() => {
-  const cats = categories.value
-  const n = Math.max(cats.length, 1)
-  return cats.map((c, i) => ({
+  return categories.value.map((c, i) => ({
     ...c,
     index: i,
     color: COLORS[i % COLORS.length],
-    // 旋转角度：360 / 数量 * index
-    angle: (360 / n) * i,
     bigIcon: iconForName(c.name)
   }))
 })
@@ -95,8 +101,7 @@ const radius = computed(() => {
           class="rotating-card"
           :style="{
             '--index': card.index,
-            '--color-card': card.color,
-            '--rotateY': card.angle
+            '--color-card': card.color
           }"
           :href="card.link"
         >
@@ -108,7 +113,7 @@ const radius = computed(() => {
         </a>
       </div>
     </div>
-    <p class="showcase-hint">点击卡片进入目录 ↓</p>
+    <p class="showcase-hint">点击卡片进入该分类的第一篇笔记 ↓</p>
   </div>
 </template>
 

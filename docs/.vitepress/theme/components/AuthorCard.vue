@@ -19,7 +19,7 @@ const GITHUB_URL = 'https://github.com/Mike666wq'
       <p class="sub">个人 Markdown 知识库</p>
     </div>
 
-    <button class="cta" tabindex="-1">
+    <span class="cta">
       GitHub 主页
       <svg
         y="0"
@@ -36,7 +36,7 @@ const GITHUB_URL = 'https://github.com/Mike666wq'
           d="M22.1,77.9a4,4,0,0,1,4-4H73.9a4,4,0,0,1,0,8H26.1A4,4,0,0,1,22.1,77.9ZM35.2,47.2a4,4,0,0,1,5.7,0L46,52.3V22.1a4,4,0,1,1,8,0V52.3l5.1-5.1a4,4,0,0,1,5.7,0,4,4,0,0,1,0,5.6l-12,12a3.9,3.9,0,0,1-5.6,0l-12-12A4,4,0,0,1,35.2,47.2Z"
         ></path>
       </svg>
-    </button>
+    </span>
 
     <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" class="atom atom-1">
       <path

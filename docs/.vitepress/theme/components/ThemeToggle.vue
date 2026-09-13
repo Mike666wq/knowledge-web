@@ -4,6 +4,7 @@ import { ref, onMounted, onBeforeUnmount } from 'vue'
 // 明暗状态（checked = 黑夜）
 const isDark = ref(false)
 const STORAGE_KEY = 'vitepress-theme-appearance'
+let themeObserver = null
 
 onMounted(() => {
   // 从 localStorage 或 html.dark 恢复状态
@@ -14,10 +15,17 @@ onMounted(() => {
   else isDark.value = document.documentElement.classList.contains('dark')
   // 接收「主题模式卡片」的变更（auto 时按当前系统偏好显示）
   window.addEventListener('theme-mode-changed', onModeChanged)
+  // ★ 兜底同步：任何来源（模式卡跟随系统变化 / 手机样机 / 手绘菜单）改动 html.dark 时，
+  //   开关视觉状态都跟着走，避免只采样一次 matchMedia 造成的状态失真
+  themeObserver = new MutationObserver(() => {
+    isDark.value = document.documentElement.classList.contains('dark')
+  })
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 })
 
 onBeforeUnmount(() => {
   window.removeEventListener('theme-mode-changed', onModeChanged)
+  themeObserver?.disconnect()
 })
 
 function onModeChanged(e) {

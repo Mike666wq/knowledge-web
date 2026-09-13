@@ -5,7 +5,15 @@ import { ref, nextTick } from 'vue'
 const lines = ref([])
 const input = ref('')
 const inputEl = ref(null)
-const isReady = ref(false)
+const bodyEl = ref(null)
+
+// 输出后滚到底部（nextTick 等 DOM 更新完再滚）
+function scrollToBottom() {
+  nextTick(() => {
+    const el = bodyEl.value
+    if (el) el.scrollTop = el.scrollHeight
+  })
+}
 
 // 启动横幅
 const banner = [
@@ -16,7 +24,7 @@ const banner = [
 
 const commands = {
   help() {
-    return 'Available commands: help, about, ls, whoami, date, clear'
+    return 'Available commands: help, about, ls, whoami, date, neofetch, clear'
   },
   about() {
     return 'bbben 的个人 Markdown 知识库.'
@@ -37,7 +45,7 @@ const commands = {
 
 function init() {
   banner.forEach(l => lines.value.push({ type: 'out', text: l }))
-  isReady.value = true
+  scrollToBottom()
 }
 
 function run() {
@@ -54,6 +62,7 @@ function run() {
     }
     input.value = ''
   }
+  scrollToBottom()
 }
 
 function onKeydown(e) {
@@ -67,14 +76,14 @@ init()
   <div class="terminal-window" @click="inputEl && inputEl.focus()">
     <div class="terminal_toolbar">
       <div class="butt">
-        <button class="btn btn-color" aria-label="close"></button>
-        <button class="btn" aria-label="min"></button>
-        <button class="btn" aria-label="max"></button>
+        <button type="button" class="btn btn-color" aria-label="close"></button>
+        <button type="button" class="btn" aria-label="min"></button>
+        <button type="button" class="btn" aria-label="max"></button>
       </div>
       <p class="user">bbben@localhost: ~</p>
       <div class="add_tab">+</div>
     </div>
-    <div class="terminal_body">
+    <div ref="bodyEl" class="terminal_body">
       <div v-for="(line, i) in lines" :key="i" class="terminal-line" :class="line.type">
         <span v-if="line.type === 'cmd'" class="term-promt">
           <span class="terminal_user">bbben@localhost:</span>

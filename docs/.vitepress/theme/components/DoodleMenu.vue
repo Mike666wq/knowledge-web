@@ -3,13 +3,23 @@
 // 全站右下角浮动球：点中心 "+" 弹出 8 个贴纸快捷入口
 // 原版是 Google 全家桶图标，这里全部换成站点真实功能：
 //   首页 / 搜索 / 随机一篇 / 使用说明 / 回到顶部 / 终端 / GitHub / 夜间模式
-// 开合保持纯 CSS（checkbox hack），零 JS 状态；卫星动作为 Vue 事件
+// 开合由 Vue 状态驱动（真实 button + is-open 类）；卫星动作为 Vue 事件
+import { ref } from 'vue'
 import { useData, useRouter } from 'vitepress'
 
 const { theme } = useData()
 const router = useRouter()
 
 const GITHUB_URL = 'https://github.com/Mike666wq'
+
+// 菜单开合状态：用真实 button + Vue 状态替代 checkbox hack
+// （键盘可开、能挂 aria-expanded、收起态卫星不留在 Tab 顺序里、不再依赖全局 id）
+const open = ref(false)
+function toggleMenu() { open.value = !open.value }
+// 点任意卫星动作后自动收起菜单
+function onMenuClick(e) {
+  if (e.target.closest('.icon-circle')) open.value = false
+}
 
 function goHome() {
   router.go('/')
@@ -27,7 +37,7 @@ function openSearch() {
   if (btn) btn.click()
   else
     window.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true })
+      new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, metaKey: true, bubbles: true })
     )
 }
 
@@ -68,7 +78,7 @@ function toggleTheme() {
 </script>
 
 <template>
-  <div class="radial-menu-container">
+  <div class="radial-menu-container" :class="{ 'is-open': open }" @click="onMenuClick">
     <!-- 装饰涂鸦 -->
     <svg class="doodle-decorations" viewBox="0 0 400 400" aria-hidden="true">
       <g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
@@ -87,15 +97,20 @@ function toggleTheme() {
       </g>
     </svg>
 
-    <input type="checkbox" id="doodle-menu-toggle" class="menu-toggle" />
-
-    <!-- 中心按钮 -->
-    <label for="doodle-menu-toggle" class="center-icon" tabindex="0" role="button" aria-label="打开快捷菜单">
+    <!-- 中心按钮（真实 button：Enter/Space 可开合，带 aria-expanded） -->
+    <button
+      type="button"
+      class="center-icon"
+      :aria-expanded="open"
+      aria-haspopup="true"
+      aria-label="打开/收起快捷菜单"
+      @click="toggleMenu"
+    >
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
       </svg>
-    </label>
+    </button>
 
     <!-- 手绘连接线 -->
     <svg class="connection-lines" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
@@ -221,8 +236,9 @@ function toggleTheme() {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  width: 420px;
-  height: 420px;
+  /* ★ 宽度跟随视口，避免 360~414px 手机上 420px 固定宽把左侧卫星挤出屏外 */
+  width: min(420px, calc(100vw - 24px));
+  height: min(420px, calc(100vw - 24px));
   margin: 0;
   display: flex;
   align-items: center;
@@ -230,7 +246,8 @@ function toggleTheme() {
   font-size: 14px;
   font-family: 'Comic Sans MS', 'Chalkboard SE', 'Marker Felt', sans-serif;
   background: transparent;
-  overflow: hidden;
+  /* ★ 不能 hidden：卫星气泡提示在 bottom:130%，会被容器裁掉 */
+  overflow: visible;
   z-index: 80;
   /* 关键：容器全屏占位但不挡点击，只有按钮本身可点 */
   pointer-events: none;
@@ -244,7 +261,7 @@ function toggleTheme() {
 .radial-menu-container .menu-item {
   pointer-events: none;
 }
-.radial-menu-container .menu-toggle:checked ~ .menu-item {
+.radial-menu-container.is-open .menu-item {
   pointer-events: auto;
 }
 
@@ -259,15 +276,9 @@ function toggleTheme() {
   transform: scale(0.9);
   transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-.radial-menu-container:has(.menu-toggle:checked) .doodle-decorations {
+.radial-menu-container.is-open .doodle-decorations {
   opacity: 1;
   transform: scale(1);
-}
-
-.radial-menu-container .menu-toggle {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
 }
 
 /* 中心按钮 */
@@ -285,6 +296,7 @@ function toggleTheme() {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  padding: 0;
   z-index: 100;
   color: var(--ink);
   box-shadow: 5px 5px 0px var(--ink);
@@ -305,7 +317,7 @@ function toggleTheme() {
   height: 2.6em;
   transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
 }
-.radial-menu-container .menu-toggle:checked ~ .center-icon svg {
+.radial-menu-container.is-open .center-icon svg {
   transform: rotate(180deg) scale(0.9);
 }
 
@@ -340,18 +352,18 @@ function toggleTheme() {
 .radial-menu-container .line-7 { stroke: var(--c-yellow); }
 .radial-menu-container .line-8 { stroke: var(--c-green); }
 
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line {
+.radial-menu-container.is-open .connection-lines .line {
   opacity: 1;
   stroke-dashoffset: 0;
 }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-1 { transition-delay: 0.05s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-2 { transition-delay: 0.1s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-3 { transition-delay: 0.15s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-4 { transition-delay: 0.2s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-5 { transition-delay: 0.25s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-6 { transition-delay: 0.3s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-7 { transition-delay: 0.35s; }
-.radial-menu-container .menu-toggle:checked ~ .connection-lines .line-8 { transition-delay: 0.4s; }
+.radial-menu-container.is-open .connection-lines .line-1 { transition-delay: 0.05s; }
+.radial-menu-container.is-open .connection-lines .line-2 { transition-delay: 0.1s; }
+.radial-menu-container.is-open .connection-lines .line-3 { transition-delay: 0.15s; }
+.radial-menu-container.is-open .connection-lines .line-4 { transition-delay: 0.2s; }
+.radial-menu-container.is-open .connection-lines .line-5 { transition-delay: 0.25s; }
+.radial-menu-container.is-open .connection-lines .line-6 { transition-delay: 0.3s; }
+.radial-menu-container.is-open .connection-lines .line-7 { transition-delay: 0.35s; }
+.radial-menu-container.is-open .connection-lines .line-8 { transition-delay: 0.4s; }
 
 /* 卫星贴纸 */
 .radial-menu-container .menu-item {
@@ -359,6 +371,7 @@ function toggleTheme() {
   left: 50%;
   top: 50%;
   opacity: 0;
+  visibility: hidden;
   transform: translate(-50%, -50%) scale(0) rotate(-20deg);
   transition:
     opacity 0.35s ease,
@@ -367,18 +380,19 @@ function toggleTheme() {
     transform 0.55s cubic-bezier(0.68, -0.55, 0.265, 1.55);
   z-index: 10;
 }
-.radial-menu-container .menu-toggle:checked ~ .menu-item {
+.radial-menu-container.is-open .menu-item {
   opacity: 1;
+  visibility: visible;
   transform: translate(-50%, -50%) scale(1) rotate(0deg);
 }
-.radial-menu-container .menu-toggle:checked ~ .item-1 { top: 15%; left: 50%; transition-delay: 0.08s; }
-.radial-menu-container .menu-toggle:checked ~ .item-2 { top: 25.25%; left: 74.75%; transition-delay: 0.13s; }
-.radial-menu-container .menu-toggle:checked ~ .item-3 { top: 50%; left: 85%; transition-delay: 0.18s; }
-.radial-menu-container .menu-toggle:checked ~ .item-4 { top: 74.75%; left: 74.75%; transition-delay: 0.23s; }
-.radial-menu-container .menu-toggle:checked ~ .item-5 { top: 85%; left: 50%; transition-delay: 0.28s; }
-.radial-menu-container .menu-toggle:checked ~ .item-6 { top: 74.75%; left: 25.25%; transition-delay: 0.33s; }
-.radial-menu-container .menu-toggle:checked ~ .item-7 { top: 50%; left: 15%; transition-delay: 0.38s; }
-.radial-menu-container .menu-toggle:checked ~ .item-8 { top: 25.25%; left: 25.25%; transition-delay: 0.43s; }
+.radial-menu-container.is-open .item-1 { top: 15%; left: 50%; transition-delay: 0.08s; }
+.radial-menu-container.is-open .item-2 { top: 25.25%; left: 74.75%; transition-delay: 0.13s; }
+.radial-menu-container.is-open .item-3 { top: 50%; left: 85%; transition-delay: 0.18s; }
+.radial-menu-container.is-open .item-4 { top: 74.75%; left: 74.75%; transition-delay: 0.23s; }
+.radial-menu-container.is-open .item-5 { top: 85%; left: 50%; transition-delay: 0.28s; }
+.radial-menu-container.is-open .item-6 { top: 74.75%; left: 25.25%; transition-delay: 0.33s; }
+.radial-menu-container.is-open .item-7 { top: 50%; left: 15%; transition-delay: 0.38s; }
+.radial-menu-container.is-open .item-8 { top: 25.25%; left: 25.25%; transition-delay: 0.43s; }
 
 .radial-menu-container .icon-circle {
   position: relative;
@@ -464,14 +478,14 @@ function toggleTheme() {
   0%, 100% { transform: translate(-50%, -50%) translateY(0); }
   50% { transform: translate(-50%, -50%) translateY(-5px); }
 }
-.radial-menu-container .menu-toggle:checked ~ .item-1 { animation: subtle-float 3s ease-in-out infinite 0.1s; }
-.radial-menu-container .menu-toggle:checked ~ .item-2 { animation: subtle-float 3.2s ease-in-out infinite 0.3s; }
-.radial-menu-container .menu-toggle:checked ~ .item-3 { animation: subtle-float 2.8s ease-in-out infinite 0.5s; }
-.radial-menu-container .menu-toggle:checked ~ .item-4 { animation: subtle-float 3.5s ease-in-out infinite 0.2s; }
-.radial-menu-container .menu-toggle:checked ~ .item-5 { animation: subtle-float 3.1s ease-in-out infinite 0.4s; }
-.radial-menu-container .menu-toggle:checked ~ .item-6 { animation: subtle-float 2.9s ease-in-out infinite 0.6s; }
-.radial-menu-container .menu-toggle:checked ~ .item-7 { animation: subtle-float 3.4s ease-in-out infinite 0.1s; }
-.radial-menu-container .menu-toggle:checked ~ .item-8 { animation: subtle-float 3.3s ease-in-out infinite 0.7s; }
+.radial-menu-container.is-open .item-1 { animation: subtle-float 3s ease-in-out infinite 0.1s; }
+.radial-menu-container.is-open .item-2 { animation: subtle-float 3.2s ease-in-out infinite 0.3s; }
+.radial-menu-container.is-open .item-3 { animation: subtle-float 2.8s ease-in-out infinite 0.5s; }
+.radial-menu-container.is-open .item-4 { animation: subtle-float 3.5s ease-in-out infinite 0.2s; }
+.radial-menu-container.is-open .item-5 { animation: subtle-float 3.1s ease-in-out infinite 0.4s; }
+.radial-menu-container.is-open .item-6 { animation: subtle-float 2.9s ease-in-out infinite 0.6s; }
+.radial-menu-container.is-open .item-7 { animation: subtle-float 3.4s ease-in-out infinite 0.1s; }
+.radial-menu-container.is-open .item-8 { animation: subtle-float 3.3s ease-in-out infinite 0.7s; }
 
 @media (max-width: 480px) {
   .radial-menu-container { font-size: 11px; }

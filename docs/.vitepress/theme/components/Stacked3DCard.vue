@@ -11,12 +11,13 @@ const router = useRouter()
 const layers = [
   { text: '全部笔记', href: '/' },
   { text: 'Ctrl+K 搜索', action: 'search' },
-  { text: 'Linux 笔记', href: '/notes/Linux/' },
-  { text: '安全笔记', href: '/notes/安全/' },
+  // ★ 用真实存在的笔记路径：Linux基础/网络安全 没有 README，目录路由会 404
+  { text: 'Linux 笔记', href: '/notes/Linux基础/01.Linux介绍' },
+  { text: '安全笔记', href: '/notes/网络安全/网安基础/01.前端' },
   { text: 'AI-agent', href: '/notes/AI-agent/' },
   { text: '终端工具', action: 'terminal' },
   { text: 'GitHub 主页', href: 'https://github.com/Mike666wq', external: true },
-  { text: '关于本站', href: '/about.html' },
+  { text: '关于本站', href: '/about' },
 ]
 
 const active = ref(0)
@@ -72,8 +73,9 @@ function onKeydown(e) {
       :href="l.href && !l.external ? l.href : undefined"
       :target="l.external ? '_blank' : undefined"
       :rel="l.external ? 'noopener' : undefined"
-      @click="open(l)"
+      @click.prevent="open(l)"
       @mouseenter="active = i"
+      @focus="active = i"
     ></component>
   </div>
 </template>

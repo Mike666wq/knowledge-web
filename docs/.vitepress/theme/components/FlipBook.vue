@@ -31,8 +31,8 @@ function toggle() {
       @keydown.enter.prevent="toggle"
       @keydown.space.prevent="toggle"
     >
-      <!-- 书内页（默认插槽） -->
-      <div class="inner">
+      <!-- 书内页（默认插槽）：合上时不进入可访问树、不可聚焦 -->
+      <div class="inner" :inert="!open">
         <div class="inner-content">
           <slot />
         </div>

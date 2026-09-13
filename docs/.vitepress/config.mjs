@@ -213,7 +213,10 @@ export default {
       }
     },
 
-    outline: { level: [2, 3], label: '本页目录' },
+    // ★ 目录层级：笔记里常用 H1/H2 当章节标题（语雀/Typora 导出习惯），
+    //   默认 [2,3] 会把所有 H1 章节吞掉，导致「本页目录」只剩零星几条。
+    //   放开到 1~3 级，H1/H2/H3 全部进入目录。
+    outline: { level: [1, 2, 3], label: '本页目录' },
 
     docFooter: { prev: '上一篇', next: '下一篇' },
 
@@ -255,12 +258,24 @@ export default {
     theme: {
       light: 'vitesse-light',
       dark: 'vitesse-dark'
+    },
+    // ★ Shiki 2.x 没有独立的 mysql 语法，把 mysql 归到 sql，消除构建告警。
+    //   （promql 在 Shiki 里确实没有语法，会按纯文本渲染，属预期降级。）
+    languageAlias: {
+      mysql: 'sql'
     }
   },
 
   // ★ 防御：图片资源解析失败时不中断构建（降级为警告）
   //     解决：用户笔记里写 <img src="中文路径/..."> 时的 Rollup 报错
   vite: {
+    resolve: {
+      // ★ 关键：docs/notes 是指向 ../notes 的软链。默认 Vite 会把模块解析成真实路径
+      //   （/srv/knowledge-web/notes/xxx.md），于是 VitePress 算出的 page.relativePath
+      //   变成 "../notes/xxx.md"；而侧边栏链接是 "/notes/xxx"，isActive() 严格比较两者
+      //   → 全站侧边栏「当前笔记高亮」失效。保留软链路径即可让 relativePath 回到 "notes/xxx.md"。
+      preserveSymlinks: true
+    },
     server: {
       // ★ 局域网访问：监听全部网卡，手机/其他电脑可通过 http://电脑IP:5173 访问
       host: '0.0.0.0',
@@ -271,7 +286,17 @@ export default {
       allowedHosts: true,
       watch: {
         // ★ 关键：排除 Python 虚拟环境和 node_modules，避免 VitePress dev 文件监视器崩溃（ENOSPC）
-        ignored: ['**/.venv/**', '**/node_modules/**', '**/__pycache__/**', '**/.git/**']
+        // ★ 同时排除构建产物与缓存：这里的 ignored 会覆盖 VitePress 默认值，
+        //   若不含 dist/cache，每次 npm run build 都会让 dev server 反复整站 reload。
+        ignored: [
+          '**/.venv/**',
+          '**/node_modules/**',
+          '**/__pycache__/**',
+          '**/.git/**',
+          '**/.vitepress/dist/**',
+          '**/.vitepress/cache/**',
+          '**/.ms-playwright/**'
+        ]
       }
     },
     preview: {

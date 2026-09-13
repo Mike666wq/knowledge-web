@@ -67,10 +67,11 @@ function restore() {
 //   - 必须剥掉"省/市/区/县"等行政区划后缀再查，但又要挨个试（"常州"反而查不到，"常州市"可以）
 //   - 返回的 name 字段是简名（如"盐城"），用用户原选名显示更友好
 function stripSuffix(name) {
-  // 顺序很重要：先剥长的后缀（"自治州" "自治县"），再剥短的
+  // 顺序很重要：先剥长的后缀（"自治区" "自治州" "自治县"），再剥短的
   return name
-    .replace(/自治[州县]$/, '')
     .replace(/特别行政区$/, '')
+    .replace(/(?:壮族|回族|维吾尔|)自治区$/, '')
+    .replace(/自治[州县]$/, '')
     .replace(/(?:省|市|区|县)$/, '')
 }
 
@@ -107,21 +108,28 @@ async function geocodeAndLoad(districtName, cityNameZh, provinceName) {
     ),
     fetch(
       `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${loc.latitude}&longitude=${loc.longitude}&current=us_aqi&timezone=auto`
-    ),
+    ).catch(() => null),
   ])
-  const [wx, air] = await Promise.all([wxRes.json(), airRes.json()])
+  if (!wxRes.ok) throw new Error('天气服务请求失败')
+  // ★ 空气质量是附加信息：拿不到不能连累天气（原来 Promise.all 一起 reject 会丢掉整份数据）
+  const wx = await wxRes.json()
+  const air = airRes && airRes.ok ? await airRes.json().catch(() => null) : null
   const c = wx.current
   if (!c) throw new Error('无当前天气数据')
   temp.value = Math.round(c.temperature_2m)
-  humidity.value = c.relative_humidity_2m
+  humidity.value = Math.round(c.relative_humidity_2m)
   wind.value = Math.round(c.wind_speed_10m)
   realfeel.value = Math.round(c.apparent_temperature)
   pressure.value = Math.round(c.surface_pressure)
   wxIcon.value = wmoIcon(c.weather_code)
-  if (air.current?.us_aqi != null) {
+  if (air?.current?.us_aqi != null) {
     const a = Math.round(air.current.us_aqi)
     aqi.value = a
     aqiLevel.value = aqiLabel(a)
+  } else {
+    // ★ 必须清空：否则换到没有 AQI 的城市时仍显示上一个城市的空气质量
+    aqi.value = '—'
+    aqiLevel.value = ''
   }
 }
 
@@ -301,7 +309,7 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div class="status">{{ temp !== '—' ? 'Healthy' : (locError || '—') }}</div>
+      <div class="status">{{ temp === '—' ? (locError || '—') : (aqiLevel ? `空气${aqiLevel}` : 'Healthy') }}</div>
     </div>
 
     <!-- 选择器：三级级联（替代详情区显示） -->
@@ -545,7 +553,8 @@ onMounted(async () => {
 
 @media (prefers-reduced-motion: reduce) {
   .weather-card,
-  .details,
-  .picker { transition: none; animation: none; }
+  .details { transition: none; animation: none; }
+  /* ★ picker 靠 picker-in 动画从 opacity:0 淡入；关掉动画必须显式置 1，否则选区永远看不见 */
+  .picker { transition: none; animation: none; opacity: 1; }
 }
 </style>
