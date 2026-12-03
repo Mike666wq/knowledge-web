@@ -2,7 +2,7 @@
 
 基于 [VitePress](https://vitepress.dev/) 的个人 Markdown 笔记站：把 `notes/` 目录里的 Markdown 笔记编译成纯静态网站，通过 Docker 镜像交付，任意机器 `docker pull` 即用。
 
-![CI](https://github.com/<你的用户名>/knowledge-web/actions/workflows/build-image.yml/badge.svg)
+![CI](https://github.com/Mike666wq/knowledge-web/actions/workflows/build-image.yml/badge.svg)
 
 ## ✨ 特性
 
@@ -20,8 +20,8 @@
 镜像在每次推送到 `main` 时自动更新：
 
 ```bash
-docker pull ghcr.io/<你的用户名>/knowledge-web:latest
-docker run -d --name knowledge-web -p 8080:80 ghcr.io/<你的用户名>/knowledge-web:latest
+docker pull ghcr.io/Mike666wq/knowledge-web:latest
+docker run -d --name knowledge-web -p 8080:80 ghcr.io/Mike666wq/knowledge-web:latest
 ```
 
 浏览器打开 `http://localhost:8080` 即可。
@@ -31,7 +31,7 @@ docker run -d --name knowledge-web -p 8080:80 ghcr.io/<你的用户名>/knowledg
 ```yaml
 services:
   knowledge-web:
-    image: ghcr.io/<你的用户名>/knowledge-web:latest
+    image: ghcr.io/Mike666wq/knowledge-web:latest
     container_name: knowledge-web
     ports:
       - "8080:80"
@@ -49,7 +49,7 @@ docker compose pull && docker compose up -d   # 更新到最新
 
 ```bash
 # 1. 克隆并安装依赖（需要 Node ≥ 18）
-git clone https://github.com/<你的用户名>/knowledge-web.git
+git clone https://github.com/Mike666wq/knowledge-web.git
 cd knowledge-web
 npm install
 
