@@ -20,9 +20,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # ★ 关键：notes/Linux基础、Java/Java、Python/Pyhon+web_FastAPI篇 在 git 里是 gitlink（160000），
-          #   也就是 git submodule 模式。不开 submodules 这些目录在 checkout 后是空的，
-          #   BuildKit COPY 拿不到内容，Docker 镜像里就会缺这些笔记。
+          # notes/ 下的笔记目前已全部是普通目录（索引中没有 gitlink，也没有 .gitmodules）。
+          # 保留 submodules: recursive 仅为兼容早期把部分笔记目录建成 submodule 的历史，
+          # 当前对构建没有影响；若将来重新引入 submodule，这里已经能正确检出。
           submodules: recursive
 
       - name: Setup Buildx
